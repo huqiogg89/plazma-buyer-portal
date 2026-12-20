@@ -101,15 +101,6 @@ export function BuyerPortal({ initialOrder }: BuyerPortalProps) {
     (order.processedCount / order.totalCount) * 100
   );
 
-  const compactSummary =
-    order.processedCount === 0
-      ? "Подбираем поставщиков и цены по 10 позициям заявки."
-      : order.pendingCount > 0
-      ? `Счёт ${order.invoice.number} готов на ${order.processedCount} из ${order.totalCount} позиций; № 10 уточняется.`
-      : order.paymentStatus === "paid"
-      ? `Оплата учтена, товар комплектуется по 10 из 10 позициям.`
-      : `Все ${order.totalCount} позиций согласованы и включены в счёт ${order.invoice.number}.`;
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh bg-[var(--bg-canvas)] text-foreground">
@@ -170,7 +161,7 @@ export function BuyerPortal({ initialOrder }: BuyerPortalProps) {
             aria-labelledby="order-title"
             className="rounded-xl border border-border bg-background"
           >
-            <div className="grid grid-cols-1 gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+            <div className="grid grid-cols-1 gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
               <div className="min-w-0 space-y-2.5">
                 <OrderHoverCard order={order} />
 
@@ -206,22 +197,6 @@ export function BuyerPortal({ initialOrder }: BuyerPortalProps) {
                       </strong>
                     </span>
                   </span>
-                </div>
-
-                {/* Fixed min-height keeps layout rock-steady while stepping */}
-                <div className="min-h-[24px] pt-0.5">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.p
-                      key={order.scenarioId}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.14 }}
-                      className="text-[14px] leading-relaxed text-muted-foreground"
-                    >
-                      {compactSummary}
-                    </motion.p>
-                  </AnimatePresence>
                 </div>
               </div>
 
