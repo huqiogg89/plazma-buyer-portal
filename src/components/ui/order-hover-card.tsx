@@ -9,6 +9,42 @@ interface OrderHoverCardProps {
   order: OrderViewModel;
 }
 
+function getHoverProcessingLabel(order: OrderViewModel): string {
+  switch (order.processingStage) {
+    case "received":
+    case "sourcing":
+      return "Принята в работу";
+    case "partial_offer":
+      return "Частичный подбор";
+    case "full_offer":
+      return "Все позиции готовы";
+    case "shipping":
+      return "Комплектация и отгрузка";
+  }
+}
+
+function getHoverPaymentLabel(order: OrderViewModel): string {
+  switch (order.paymentStatus) {
+    case "not_issued":
+      return "Счёт не выставлен";
+    case "paid":
+      return "Счёт оплачен";
+    case "awaiting_payment":
+      return order.processingStage === "partial_offer"
+        ? "Не оплачен"
+        : "Ожидает оплаты";
+  }
+}
+
+function getHoverActionLabel(order: OrderViewModel): string {
+  if (!order.requiresBuyerAction) {
+    return "Действий не требуется";
+  }
+  return order.processingStage === "full_offer"
+    ? "Оплатите счёт"
+    : "Проверьте подбор и счёт";
+}
+
 export function OrderHoverCard({ order }: OrderHoverCardProps) {
   const [hoverOpen, setHoverOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
@@ -76,18 +112,22 @@ export function OrderHoverCard({ order }: OrderHoverCardProps) {
   const rows = [
     {
       badge: "Обработка",
-      label: order.processingLabel,
+      label: getHoverProcessingLabel(order),
       meta: `${order.processedCount} из ${order.totalCount}`,
     },
     {
       badge: "Оплата",
-      label: order.paymentLabel,
-      meta: order.invoiceAvailable ? order.invoice.number : "Счёт не создан",
+      label: getHoverPaymentLabel(order),
+      meta: order.invoiceAvailable ? order.invoice.number : "Нет счёта",
     },
     {
       badge: "Действие",
-      label: order.actionBadgeText,
-      meta: order.requiresBuyerAction ? "Ждёт вас" : "Не требуется",
+      label: getHoverActionLabel(order),
+      meta: order.requiresBuyerAction
+        ? "Ждёт вас"
+        : order.processingStage === "shipping"
+        ? "Готово"
+        : "Ждём ответ",
     },
   ];
 
@@ -137,7 +177,7 @@ export function OrderHoverCard({ order }: OrderHoverCardProps) {
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             onMouseEnter={handleHoverEnter}
             onMouseLeave={handleHoverLeave}
-            className="absolute top-full left-0 z-50 mt-2.5 w-[min(300px,calc(100vw-4.75rem))] rounded-xl border border-border bg-[var(--bg-surface)] p-3.5 shadow-xl sm:w-[390px] sm:p-4"
+            className="absolute top-full left-0 z-50 mt-2.5 w-[min(300px,calc(100vw-4.75rem))] rounded-xl border border-border bg-[var(--bg-surface)] p-3.5 shadow-xl sm:w-[420px] sm:p-4"
           >
             {/* Top caret pointer */}
             <span
@@ -160,15 +200,15 @@ export function OrderHoverCard({ order }: OrderHoverCardProps) {
                   key={row.badge}
                   className="flex flex-col gap-1 text-[13px] sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="inline-flex w-[76px] shrink-0 justify-center rounded-md bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="inline-flex w-[78px] shrink-0 justify-center rounded-md bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
                       {row.badge}
                     </span>
-                    <span className="truncate font-medium text-foreground">
+                    <span className="font-medium leading-snug text-foreground">
                       {row.label}
                     </span>
                   </div>
-                  <span className="shrink-0 pl-[84px] font-mono text-[12px] tabular-nums text-muted-foreground sm:pl-0">
+                  <span className="shrink-0 pl-[88px] font-mono text-[12px] tabular-nums text-muted-foreground sm:pl-0">
                     {row.meta}
                   </span>
                 </div>
