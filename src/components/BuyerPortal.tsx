@@ -375,15 +375,12 @@ export function BuyerPortal({ initialOrder }: BuyerPortalProps) {
               для демонстрации и не предназначены для реальных платежей.
             </p>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <span>
-                Разработчик —{" "}
-                <strong className="font-medium text-foreground">PQP</strong>
-              </span>
+              <span>Разработчик:</span>
               <a
                 href="https://t.me/oooo12345oooo"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Telegram разработчика PQP: @oooo12345oooo"
+                aria-label="Telegram разработчика: @oooo12345oooo"
                 className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-[12px] font-medium text-foreground transition-colors hover-surface whitespace-nowrap"
               >
                 <svg
